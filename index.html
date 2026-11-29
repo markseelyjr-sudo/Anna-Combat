@@ -76,7 +76,7 @@ body{position:fixed;inset:0;width:100%}
     </div>
   </div>
   <div id="tip">&#8635; TURN YOUR PHONE SIDEWAYS FOR THE BIG SCREEN</div>
-  <div id="keys"><b>ARROWS / WASD</b> move, jump, crouch &nbsp; <b>J</b> punch &nbsp; <b>K</b> kick &nbsp; <b>L</b> block &nbsp; <b>SPACE</b> heart blast &nbsp; <b>ENTER</b> start<br><b>DOWN+J</b> uppercut &nbsp; <b>FORWARD or BACK + K</b> spin kick &nbsp; <b>FULL SUPER BAR + SPACE</b> Orchid Storm &nbsp; <b>HOLD BACK</b> block &nbsp; <b>CLOSE, FORWARD+J</b> throw</div>
+  <div id="keys"><b>ARROWS / WASD</b> move, jump, crouch &nbsp; <b>J</b> punch &nbsp; <b>K</b> kick &nbsp; <b>L</b> block &nbsp; <b>SPACE</b> heart blast &nbsp; <b>ENTER</b> start<br><b>DOWN+J</b> uppercut &nbsp; <b>FORWARD or BACK + K</b> spin kick &nbsp; <b>BACK + SPACE</b> orchid vine &nbsp; <b>FULL SUPER BAR + SPACE</b> Orchid Storm &nbsp; <b>HOLD BACK</b> block &nbsp; <b>CLOSE, FORWARD+J</b> throw</div>
 </div>
 <script>
 'use strict';
@@ -122,7 +122,7 @@ function beep(f,d,type,v,f2,delay){if(AC)tone(f,d,type,v,AC.currentTime+(delay||
 function nz(d,v,at,ft,fq,dest,fq2){if(!AC)return;try{const t=at||AC.currentTime,sr=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();sr.buffer=noiseBuf;fl.type=ft||'lowpass';fl.frequency.setValueAtTime(fq||4000,t);if(fq2)fl.frequency.exponentialRampToValueAtTime(fq2,t+d);
   g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);sr.connect(fl);fl.connect(g);g.connect(dest||OUT);sr.start(t,rnd()*.15);sr.stop(t+d+.02)}catch(e){}}
 function noise(d,v){nz(d,v)}
-function say(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(String(t).replace(/anna/gi,'Onna'));u.pitch=.1;u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t,pitch,rate){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(String(t).replace(/anna/gi,'Onna'));u.pitch=pitch||.1;u.rate=rate||.75;if(pitch){const v=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang)&&/samantha|female|zira|victoria|karen|moira|tessa|serena|google us english/i.test(v.name));if(v)u.voice=v}speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const SFX={
   hit:()=>{tone(170,.1,'sine',.3,0,55);nz(.07,.25,0,'bandpass',1800);tone(900,.03,'square',.05,0,300)},
   big:()=>{tone(130,.2,'sine',.4,0,38);nz(.16,.32,0,'lowpass',2600,null,500);tone(420,.08,'sawtooth',.08,0,90)},
@@ -206,6 +206,7 @@ const ATK={
   air:{r:36,d:9,kb:3,stun:17},
   shot:{d:12,kb:3,stun:19},
   beam:{d:6,kb:1.6,stun:14,chip:2},
+  vine:{d:5},
   toss:{d:12,kb:3.4,stun:40,launch:true,lv:6.6,unblock:true}
 };
 const NOINP={l:false,r:false,u:false,d:false,b:false,P:false,K:false,S:false};
@@ -260,7 +261,7 @@ function startMatch(i){const O=OPP[i],m=i>0&&P?P.meter:0;if(i===0)score=0;stage=
   C.maxhp=O.hp||100;C.spd=O.spd||1;C.sc=O.sc;if(O.bonus){C.dummy=true;C.maxhp=170}
   round=1;mode='vs';pt=0;$('menu').style.display='none';parts=[];floats=[];song=null;SFX.round()}
 function nextStage(){if(stage<OPP.length-1)startMatch(stage+1);else{mode='ending';pt=0;saveHi();SFX.cute();playSong('title')}}
-function startRound(){for(const f of[P,C]){f.hp=f.maxhp;f.stun=0;f.fin=false;f.gone=false;f.orbit=false;f.st='idle';f.t=0;f.vx=f.vy=0;f.y=GY;f.rot=0;f.cool=0;f.airAtk=false;f.combo=0;f.kd=false;f.pz=null}superT=0;
+function startRound(){for(const f of[P,C]){f.hp=f.maxhp;f.stun=0;f.fin=false;f.gone=false;f.orbit=false;f.st='idle';f.t=0;f.vx=f.vy=0;f.y=GY;f.rot=0;f.cool=0;f.airAtk=false;f.combo=0;f.kd=false;f.pz=null;f.vl=0;f.vhit=false;f.vret=false;f.vcool=0}superT=0;
   P.x=90;P.face=1;C.x=C.dummy?215:230;C.face=-1;bonusTxt='';perfect=false;C.ai.t=40;C.ai.hold=0;Object.assign(C.ai.inp,NOINP);
   projs=[];phase='intro';pt=0;time=60*60;msg='';winner=null;cute=false;taps.p=taps.k=taps.s=0}
 function afterRound(){
@@ -315,7 +316,7 @@ function tryHit(f,o,a,kind){
 }
 function upd(f,o,I){
   if(f.dummy){if(f.shk>0)f.shk--;return}
-  f.anim++;if(f.cool>0)f.cool--;if(f.stun>0)f.stun-=.12;
+  f.anim++;if(f.cool>0)f.cool--;if(f.vcool>0)f.vcool--;if(f.stun>0)f.stun-=.12;
   const s=f.st;
   if(s==='ko'){
     if(f.orbit&&f.y<-80){f.orbit=false;f.gone=true;f.vy=0;f.vx=0;f.y=GY;for(let k=0;k<14;k++)parts.push({x:f.x+rnd()*20-10,y:8+rnd()*10,vx:rnd()*2-1,vy:rnd()*.6,life:40+rnd()*30|0,col:k&1?'#fff':'#ffe14d',g:0});beep(1800,.3,'triangle',.06,2600)}
@@ -347,8 +348,24 @@ function upd(f,o,I){
     if(s==='dash'&&f.t>=3&&f.t<15){f.x+=f.face*3.6;if(f.t%2)parts.push({x:f.x-f.face*14,y:f.y-20-rnd()*60,vx:0,vy:0,life:8,col:'#fff',g:0})}
     if(f.t>=a.s&&f.t<a.s+a.a&&!f.hitDone)tryHit(f,o,a,s);
     if(f.t>=a.n)f.st=s==='sweep'?'crouch':'idle';
+  }else if(s==='pulled'){
+    if(++f.t>100)f.st='idle';
+  }else if(s==='vine'){
+    f.t++;
+    if(f.t>=8&&!f.vhit&&!f.vret){
+      f.vl+=10;const tip=f.x+f.face*(32+f.vl);
+      if(!o.dummy&&o.st!=='ko'&&o.st!=='down'&&o.st!=='getup'&&!(o.st==='dizzy'&&o.fin)&&(o.x-f.x)*f.face>0&&(tip-o.x)*f.face>=-8&&o.y>GY-52){
+        if(o.st==='block'&&o.face===-f.face){f.vret=true;o.hp=Math.max(1,o.hp-1);SFX.block();spark(o.x-f.face*8,o.y-56,'#cfe8ff',5)}
+        else{f.vhit=true;o.hp=Math.max(1,o.hp-ATK.vine.d*(f.cpu?OPP[stage].dmg:1));o.st='pulled';o.t=0;o.vx=o.vy=0;o.y=GY;o.airAtk=false;o.kd=false;
+          if(!f.cpu){score+=500;f.meter=Math.min(100,f.meter+8)}shake=4;hitstop=5;SFX.hit();spark(o.x,o.y-56,'#f3a6e8',10,true)}
+      }else if(f.vl>=178||tip<6||tip>W-6)f.vret=true;
+    }
+    if(f.vret){f.vl-=14;if(f.vl<=0){f.vl=0;f.vret=false;f.st='idle'}}
+    else if(f.vhit){const d=Math.abs(o.x-f.x);
+      if(o.st==='pulled'&&d>42){o.x+=(f.x>o.x?1:-1)*Math.min(7,d-42);f.vl=Math.max(0,Math.abs(o.x-f.x)-32);if(frame%3===0)SFX.step(.05)}
+      else{if(o.st==='pulled'){o.st='dizzy';o.fin=false;o.t=55}f.vhit=false;f.vl=0;f.st='idle'}}
   }else if(s==='jsquat'){
-    if(++f.t>=3){f.st='jump';f.jt=0;f.vy=-6.7;f.vx=f.jvx||0;f.y-=1;f.airAtk=false;SFX.jump()}
+    if(++f.t>=3){f.st='jump';f.jt=0;f.vy=-7.5;f.vx=f.jvx||0;f.y-=1;f.airAtk=false;SFX.jump()}
   }else if(s==='land'){
     if(++f.t>=5)f.st='idle';
   }else if(s==='special'){
@@ -366,6 +383,7 @@ function upd(f,o,I){
     const thr=!f.cpu&&back&&(((o.st==='punch'||o.st==='kick'||o.st==='sweep'||o.st==='upper'||o.st==='dash'||o.st==='spin')&&dist<80)||(o.st==='jump'&&o.airAtk&&dist<70)||o.st==='super'||projs.some(q=>q.own===o&&Math.abs(q.x-f.x)<60));
     if(I.b||thr)f.st='block';
     else if(I.d){f.st='crouch';if(I.P)start(f,'upper');else if(I.K)start(f,'sweep')}
+    else if(I.S&&back&&!(f.vcool>0)&&f.col.style==='anna'&&phase!=='over'){start(f,'vine');f.vcool=110;f.vl=0;f.vhit=false;f.vret=false;floats.push({s:'COME HERE!',x:Math.max(50,Math.min(W-50,f.x)),y:f.y-112,life:50,col:'#ffb3d1'});if(!f.cpu)say('Come here!',1.6,1.15)}
     else if(I.S&&!f.cpu&&f.meter>=100&&phase!=='over'){f.meter=0;start(f,'super');superT=40;SFX.super()}
     else if(I.S&&f.cool===0){start(f,'special');f.cool=100}
     else if(I.P&&I.qd&&fwd&&f.cool===0){start(f,'special');f.cool=100}
@@ -390,7 +408,8 @@ function aiStep(c,p,lvl){
   I.l=I.r=I.u=I.d=I.b=false;a.hold=0;
   const r=rnd(),jumpIn=()=>{I[tw]=true;I.u=true;a.hold=4;a.airK=true};
   if(dist>120){
-    if(r<.5){I[tw]=true;a.hold=24+rnd()*20|0}
+    if(c.col.style==='anna'&&!(c.vcool>0)&&r<.3){I[aw]=true;I.S=true;a.hold=2}
+    else if(r<.5){I[tw]=true;a.hold=24+rnd()*20|0}
     else if(r<.5+[.15,.25,.35][lvl]){if(c.cool===0)I.S=true;else{I[tw]=true;a.hold=20}}
     else if(r<.92)jumpIn();
   }else if(dist>50){
@@ -552,6 +571,9 @@ const POSE={
   dizzy:[4,8,14,-6,4,14,-8,-12,-26,12],
   ko:[-8,-60,-80,-100,-120,30,10,10,-20,-15],
   getup:[35,30,60,10,40,85,-20,40,-80,10],
+  vine:[14,88,90,-20,100,36,6,-30,-42,0],
+  vineP:[-14,58,118,-34,88,30,2,-24,-38,-4],
+  pulled:[30,82,96,70,92,20,-10,-25,-36,12],
   jsquat:[20,15,95,-25,55,62,-26,30,-58,6],
   land:[16,45,110,10,80,56,-22,26,-52,4],
   jrise:[2,150,172,140,168,10,-4,-6,-22,-6],
@@ -570,7 +592,8 @@ function poseTarget(f){
   else if(s==='sweep')p=act?POSE.sweep:POSE.crouch;
   else if(s==='upper')p=pre?POSE.upperW:act?POSE.upper:POSE.idle;
   else if(s==='dash')p=f.t<3?POSE.kickW:f.t<15?POSE.dash:POSE.idle;
-  else if(s==='jump')p=f.airAtk&&f.airT<18?POSE.jkick:f.vx?((f.jt||0)<5?POSE.jrise:(f.jt||0)>35?POSE.jfall:POSE.ball):f.vy<-2.6?POSE.jrise:f.vy>2.6?POSE.jfall:POSE.jump;
+  else if(s==='jump')p=f.airAtk&&f.airT<18?POSE.jkick:f.vx?((f.jt||0)<5?POSE.jrise:(f.jt||0)>40?POSE.jfall:POSE.ball):f.vy<-2.6?POSE.jrise:f.vy>2.6?POSE.jfall:POSE.jump;
+  else if(s==='vine')p=f.t<5?POSE.specialW:f.vhit?POSE.vineP:POSE.vine;
   else if(s==='special')p=f.t<12?POSE.specialW:POSE.special;
   else if(s==='super')p=f.t<4?POSE.specialW:POSE.special;
   else if(s==='win'){p=POSE.win.slice();const b=Math.sin(a*.25);p[1]+=b*8;p[2]+=b*8}
@@ -592,7 +615,7 @@ function drawF(f){
   let rot=0,ly=0,flip=false;
   if(st==='ko')rot=f.rot;else if(st==='hit'&&f.kd)rot=-Math.min(1,(f.kt||0)/12)*Math.PI/2;else if(st==='down')rot=-Math.PI/2;else if(st==='getup')rot=-Math.PI/2*Math.max(0,f.t/14);
   ly=Math.min(1,Math.abs(rot)/(Math.PI/2));
-  if(st==='jump'&&f.vx&&!f.airAtk){const q=Math.max(0,Math.min(1,((f.jt||0)-4)/31));rot=(f.vx*dir>0?1:-1)*(.5-.5*Math.cos(Math.PI*q))*Math.PI*2;flip=true}
+  if(st==='jump'&&f.vx&&!f.airAtk){const q=Math.max(0,Math.min(1,((f.jt||0)-4)/35));rot=(f.vx*dir>0?1:-1)*(.5-.5*Math.cos(Math.PI*q))*Math.PI*2;flip=true}
   const dyF=Math.cos(z[5]*D2R)*TH+Math.cos(z[6]*D2R)*SH,dyB=Math.cos(z[7]*D2R)*TH+Math.cos(z[8]*D2R)*SH;
   const hipY=-(Math.max(dyF,dyB)+FT)*(1-ly)-6*S*ly,piv=flip?[0,hipY-12*S]:[0,hipY],cr=Math.cos(rot),sr=Math.sin(rot);
   const tr=(x,y)=>{x-=piv[0];y-=piv[1];return[f.x+dir*ax*(x*cr-y*sr+piv[0]),f.y+x*sr+y*cr+piv[1]]};
@@ -713,6 +736,10 @@ function drawFight(){
   drawF(first);drawF(second);
   for(const f of[P,C])if(f.st==='super'&&f.t>=4&&f.t<52){const x0=f.x+f.face*36,x1=f.face>0?W+8:-8,bx=Math.min(x0,x1),bw=Math.abs(x1-x0),cy=f.y-52,th=9+((frame>>1)&1)*3;
     R(bx,cy-th,bw,th*2,'#ff4d8d');R(bx,cy-th+3,bw,th*2-6,'#ffb3d1');R(bx,cy-3,bw,6,'#fff');heart(x0,cy,4,'#fff')}
+  for(const f of[P,C])if(f.st==='vine'&&f.vl>0){const dk=f.col.shadow,y0=f.y-58,x0=f.x+f.face*30,n=Math.max(1,f.vl/3|0);
+    for(let i=0;i<=n;i++){const t=i/n,x=x0+f.face*f.vl*t,y=y0+Math.sin(t*9+frame*.35)*2.5*Math.sin(t*Math.PI)+Math.sin(t*Math.PI)*3;R(Math.round(x)-1,Math.round(y)-1,3,3,dk?'#3a0a6a':'#1f7a3a');R(Math.round(x)-1,Math.round(y)-1,2,1,dk?'#7a3ab0':'#4fc46a');
+      if(i%7===3){R(Math.round(x)-2,Math.round(y)-4,3,3,dk?'#5a1a8a':'#2f9a4a');R(Math.round(x),Math.round(y)+2,3,3,dk?'#5a1a8a':'#2f9a4a')}}
+    orchidTip(x0+f.face*f.vl,y0,dk)}
   for(const q of projs){if(q.own.col.style==='anna'){heart(q.x,q.y,3,q.col);heart(q.x,q.y,1,'#fff')}else{const w=(q.t>>1)&1;R(q.x-6-w,q.y-2,12+w*2,4,q.col);R(q.x-2,q.y-6-w,4,12+w*2,q.col);R(q.x-4,q.y-4,8,8,q.col);R(q.x-2,q.y-2,4,4,'#fff')}if(q.t%3===0)parts.push({x:q.x-Math.sign(q.vx)*6,y:q.y+(rnd()*8-4),vx:0,vy:0,life:8,col:q.col,g:0})}
   drawParts();
   ctx.restore();
@@ -733,6 +760,11 @@ function drawFight(){
     if(bonusTxt&&pt>45){T(bonusTxt,160,90,6,'#fff');if(perfect)T('FLAWLESS!',160,44,16,(frame>>2)&1?'#fff':'#19c46a')}
   }
 }
+function orchidTip(x,y,dk){x=Math.round(x);y=Math.round(y);const pe=dk?'#a04dff':'#f6dcf6',sp=dk?'#3a0a6a':'#b02a9a';
+  R(x-7,y-3,6,6,OL);R(x+1,y-3,6,6,OL);R(x-3,y-8,6,6,OL);R(x-3,y+1,6,7,OL);
+  R(x-6,y-2,4,4,pe);R(x+2,y-2,4,4,pe);R(x-2,y-7,4,4,pe);R(x-2,y+2,4,3,pe);
+  R(x-5,y-1,1,1,sp);R(x-4,y,1,1,sp);R(x+3,y-1,1,1,sp);R(x+4,y,1,1,sp);R(x-1,y-6,1,1,sp);R(x,y-5,1,1,sp);R(x-1,y-4,1,1,sp);
+  R(x-2,y-2,4,4,'#d81b8a');R(x-1,y-1,2,2,'#ffe14d');R(x-1,y+3,2,3,'#d81b8a')}
 function drawParts(){for(const p of parts){if(p.heart)heart(p.x,p.y,1,p.col);else R(Math.round(p.x),Math.round(p.y),2,2,p.col)}}
 function logo(y){
   const wob=Math.round(Math.sin(frame*.06)*2);
@@ -744,7 +776,7 @@ function draw(){
   if(mode==='title'){
     ctx.drawImage(bgs[0],0,0);drawF(titleA);drawF(titleB);logo(14);
     heart(118+Math.sin(frame*.05)*3,92,2,'#ff4d8d');heart(204-Math.sin(frame*.05)*3,92,2,'#ff4d8d');
-    T('MADE BY MARK',6,169,6,'#fff','left');T('V13',314,4,5,'#fff','right');heart(86,172,1,'#ff4d8d');
+    T('MADE BY MARK',6,169,6,'#fff','left');T('V14',314,4,5,'#fff','right');heart(86,172,1,'#ff4d8d');
   }else if(mode==='vs'){
     R(0,0,W,H,'#12041f');for(let y=0;y<H;y+=6)R(0,y+((frame>>1)%6),W,1,'#1f0a33');
     if(pt<90){
@@ -764,7 +796,7 @@ function draw(){
     T('ANNA',lx+24,98,8,'#ff9bb5');T(C.name,Math.min(rx+24,W-48),98,C.name.length>10?6:8,'#b9a3ff');
     T(C.dummy?'BONUS STAGE':'MATCH '+OPP.slice(0,stage+1).filter(o=>!o.bonus).length+' OF '+FIGHTS,160,14,8,'#fff');
     T(C.dummy?'SMASH THE CRATES!':OPP[stage].tag,160,118,6,OPP[stage].boss?'#ff4d4d':'#aaa');
-    T('DOWN+PUNCH: UPPERCUT   FORWARD OR BACK + KICK: SPIN KICK',160,140,5,'#ffe14d');T('FULL SUPER BAR + HEART: ORCHID STORM',160,152,5,'#ff9bb5');T('UP CLOSE, FORWARD+PUNCH: THROW   PUNCH OR KICK IN THE AIR',160,164,5,'#9fd8ff');
+    T('DOWN+PUNCH: UPPERCUT   FORWARD OR BACK + KICK: SPIN KICK',160,140,5,'#ffe14d');T('BACK+HEART: ORCHID VINE   FULL SUPER BAR+HEART: ORCHID STORM',160,152,5,'#ff9bb5');T('UP CLOSE, FORWARD+PUNCH: THROW   PUNCH OR KICK IN THE AIR',160,164,5,'#9fd8ff');
   }else if(mode==='fight'){drawFight()}
   else if(mode==='gameover'){
     drawFight();ctx.globalAlpha=.6;R(0,0,W,H,'#000');ctx.globalAlpha=1;

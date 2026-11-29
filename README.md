@@ -25,6 +25,7 @@ Disco Dan, Grumpy Gus, Ninja Ned, a crate-smashing bonus stage, Robo-9, Shadow A
 | Flip jump | Up + left or right | Up + left or right |
 | Jump attack | PUNCH or KICK in the air | J or K in the air |
 | Throw | Up close, forward + PUNCH | Up close, forward + J |
+| Orchid vine ("Come here!") | Back + ♥ | Back + Space |
 | Orchid Storm | ♥ when the SUPER bar is full | Space when the SUPER bar is full |
 
 When the announcer says **FINISH HIM!**, land a heart blast or an uppercut for a finisher.
