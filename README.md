@@ -1,24 +1,30 @@
 # Anna Combat! ♥
 
-A 16-bit style fighting game starring Anna.
+A 16-bit style fighting game starring Anna. Lord Thorn stole her orchid, and she is climbing the tower to get it back.
 
 **Play it:** https://markseelyjr-sudo.github.io/Anna-Combat/
 
-## How to play
+Works on a phone (turn it sideways for the full controller) or on a computer. Turn the sound on.
 
-Works on a phone (turn it sideways for the full controller) or on a computer.
+## The tower
+
+Disco Dan, Grumpy Gus, Ninja Ned, a crate-smashing bonus stage, Robo-9, Shadow Anna, and the final boss, Lord Thorn.
+
+## Moves
 
 | Move | Phone | Keyboard |
 | --- | --- | --- |
 | Walk, jump, crouch | Stick | Arrows or WASD |
 | Punch | PUNCH | J |
 | Kick | KICK | K |
-| Block | BLOCK | L |
+| Block | BLOCK, or hold back | L, or hold back |
 | Heart blast | ♥ | Space |
 | Uppercut | Down + PUNCH | Down + J |
+| Sweep | Down + KICK | Down + K |
 | Dash kick | Forward + KICK | Forward + K |
+| Throw | Up close, forward + PUNCH | Up close, forward + J |
 | Orchid Storm | ♥ when the SUPER bar is full | Space when the SUPER bar is full |
 
-Beat Disco Dan, Grumpy Gus and Shadow Anna. When you see **FINISH IT!**, land a heart blast.
+When the announcer says **FINISH HIM!**, land a heart blast or an uppercut for a finisher.
 
 Made by Mark ♥ for Anna
