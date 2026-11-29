@@ -42,4 +42,4 @@ The boss taunt uses [Evil Laugh](https://opengameart.org/content/evil-laugh) (CC
 
 Anna’s attack efforts use six excerpts from [Female Battle Cries v1 by Volonda](https://freesound.org/people/Volonda/sounds/439516/) (CC0), trimmed and level-matched. The short uppercut chuckle is an excerpt of the credited Evil Laugh. The announcer lines are pitch-lowered, equalized and softly saturated.
 
-The orchid vine call is a custom synthesized female line made with Piper’s US English LJSpeech voice, with pitch, compression and saturation adjusted for the arcade mix.
+The orchid vine call blends custom speech from Piper’s US English LJSpeech voice with the vocal texture of Volonda’s credited battle cry. Its pitch and syllable timing were edited for the throw.
