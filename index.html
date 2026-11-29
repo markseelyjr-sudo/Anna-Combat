@@ -122,7 +122,7 @@ function beep(f,d,type,v,f2,delay){if(AC)tone(f,d,type,v,AC.currentTime+(delay||
 function nz(d,v,at,ft,fq,dest,fq2){if(!AC)return;try{const t=at||AC.currentTime,sr=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();sr.buffer=noiseBuf;fl.type=ft||'lowpass';fl.frequency.setValueAtTime(fq||4000,t);if(fq2)fl.frequency.exponentialRampToValueAtTime(fq2,t+d);
   g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);sr.connect(fl);fl.connect(g);g.connect(dest||OUT);sr.start(t,rnd()*.15);sr.stop(t+d+.02)}catch(e){}}
 function noise(d,v){nz(d,v)}
-function say(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.pitch=.1;u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(String(t).replace(/anna/gi,'Ahna'));u.pitch=.1;u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const SFX={
   hit:()=>{tone(170,.1,'sine',.3,0,55);nz(.07,.25,0,'bandpass',1800);tone(900,.03,'square',.05,0,300)},
   big:()=>{tone(130,.2,'sine',.4,0,38);nz(.16,.32,0,'lowpass',2600,null,500);tone(420,.08,'sawtooth',.08,0,90)},
