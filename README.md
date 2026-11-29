@@ -25,7 +25,7 @@ Disco Dan, Grumpy Gus, Ninja Ned, a crate-smashing bonus stage, Robo-9, Shadow A
 | Flip jump | Up + left or right | Up + left or right |
 | Jump attack | PUNCH or KICK in the air | J or K in the air |
 | Throw | Up close, forward + PUNCH | Up close, forward + J |
-| Orchid vine ("Come here!") | Back + ♥ | Back + Space |
+| Orchid vine ("Get over here!") | Back + ♥ | Back + Space |
 | Orchid Storm | ♥ when the SUPER bar is full | Space when the SUPER bar is full |
 
 When the announcer says **FINISH HIM!**, land a heart blast or an uppercut for a finisher.
@@ -41,3 +41,5 @@ Strike and guard impacts adapt [Punch, slap, n' kick by CGEffex](https://freesou
 The boss taunt uses [Evil Laugh](https://opengameart.org/content/evil-laugh) (CC0), filtered and level-matched for the game.
 
 Anna’s attack efforts use six excerpts from [Female Battle Cries v1 by Volonda](https://freesound.org/people/Volonda/sounds/439516/) (CC0), trimmed and level-matched. The short uppercut chuckle is an excerpt of the credited Evil Laugh. The announcer lines are pitch-lowered, equalized and softly saturated.
+
+The orchid vine call is a custom synthesized female line made with Piper’s US English LJSpeech voice, with pitch, compression and saturation adjusted for the arcade mix.
