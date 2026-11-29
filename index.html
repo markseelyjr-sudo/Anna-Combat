@@ -397,9 +397,13 @@ function hit(o,f,a,kind,dir){
   }else{o.st='hit';o.t=a.stun;o.vx=dir*a.kb;o.airAtk=false;o.kd=false;o.kt=0;if(a.down||a.launch||o.y<GY){o.vy=a.launch?-(a.lv||9.35):-3.2;o.y-=1;o.kd=true}}
   if(o.hp>0&&o.stun>=40&&o.st==='hit'&&kind!=='toss'){o.stun=0;o.st='dizzy';o.fin=false;o.t=80;o.vx=0;o.vy=0;o.y=GY;floats.push({s:'DIZZY!',x:o.x,y:o.y-108,life:50,col:'#ffe14d'})}
 }
+// The existing target allowance is part of the center-to-center hit distance.
+function extraStrikeReach(f,attack){
+  return f.col===ANNA && attack.r ? (attack.r+8)*.10 : 0;
+}
 function tryHit(f,o,a,kind){
   const dx=(o.x-f.x)*f.face;
-  if(dx<-6||dx>a.r+8)return;
+  if(dx<-6||dx>a.r+8+extraStrikeReach(f,a))return;
   if(kind==='air'){if(Math.abs(f.y-o.y)>72)return}
   else if(o.y<GY-(kind==='sweep'?10:kind==='upper'?92:52))return;
   if(o.st==='ko'||o.st==='down'||o.st==='getup')return;
@@ -755,6 +759,14 @@ function drawF(f){
   const limbPts=(o,a1,a2,l1,l2)=>{const e=pol(o,a1*D2R,l1),h=pol(e,a2*D2R,l2);return[tr(o[0],o[1]),tr(e[0],e[1]),tr(h[0],h[1])]};
   const armF=limbPts([chL[0]+3*S,chL[1]+2*S],z[1],z[2],UA,FA),armB=limbPts([chL[0]-3*S,chL[1]+2*S],z[3],z[4],UA,FA);
   const legF=limbPts([2*S,hipY],z[5],z[6],TH,SH),legB=limbPts([-2*S,hipY],z[7],z[8],TH,SH);
+  const airStrike=st==='jump' && f.airAtk && f.airT<=18;
+  const striking=attack && f.t>=attack.s && f.t<attack.s+attack.a;
+  if(airStrike || striking){
+    const extension=f.face*extraStrikeReach(f,airStrike?ATK.air:attack);
+    const limb=st==='punch'||st==='upper'?armF:legF;
+    limb[1][0]+=extension*.45;
+    limb[2][0]+=extension;
+  }
   const u=[(chest[0]-hip[0])/TO,(chest[1]-hip[1])/TO],fw=[-u[1]*dir*ax,u[0]*dir*ax];
   const P=(t,o)=>[hip[0]+u[0]*t*TO+fw[0]*o*S,hip[1]+u[1]*t*TO+fw[1]*o*S];
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
