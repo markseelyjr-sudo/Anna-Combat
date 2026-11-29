@@ -196,17 +196,17 @@ const OPP=[
 ];
 const FIGHTS=OPP.filter(o=>!o.bonus).length;
 const ATK={
-  punch:{s:3,a:4,n:14,r:34,d:6,kb:2.2,stun:13},
+  punch:{s:3,a:4,n:14,r:43,d:6,kb:2.2,stun:13},
   kick:{s:6,a:5,n:22,r:42,d:10,kb:3.2,stun:17},
   sweep:{s:5,a:5,n:22,r:42,d:8,kb:1.4,stun:26,down:true},
   round:{s:8,a:5,n:28,r:44,d:12,kb:3.6,stun:22,down:true},
   spin:{s:10,a:6,n:32,r:48,d:13,kb:3.8,stun:22,down:true},
-  upper:{s:4,a:6,n:26,r:32,d:11,kb:1.2,stun:32,launch:true},
+  upper:{s:4,a:6,n:26,r:40,d:11,kb:1.2,stun:32,launch:true},
   dash:{s:3,a:12,n:30,r:40,d:9,kb:3.4,stun:24,down:true},
   air:{r:36,d:9,kb:3,stun:17},
   shot:{d:12,kb:3,stun:19},
   beam:{d:6,kb:1.6,stun:14,chip:2},
-  toss:{d:12,kb:3.4,stun:40,launch:true,unblock:true}
+  toss:{d:12,kb:3.4,stun:40,launch:true,lv:6.6,unblock:true}
 };
 const NOINP={l:false,r:false,u:false,d:false,b:false,P:false,K:false,S:false};
 function mk(x,dir,col,name,cpu){return{x,y:GY,vx:0,vy:0,face:dir,col,name,cpu,hp:100,st:'idle',t:0,cool:0,wins:0,hitDone:false,rot:0,anim:0,airAtk:false,airT:0,combo:0,meter:0,maxhp:100,stun:0,fin:false,
@@ -302,7 +302,7 @@ function hit(o,f,a,kind,dir){
     o.hp=0;
     if(o.cpu&&P.wins===1){o.st='dizzy';o.fin=true;o.t=210;o.vx=o.vy=0;o.y=GY;phase='finish';msg=o.col.style==='anna'?'FINISH HER!':o.col.style==='robo'?'FINISH IT!':'FINISH HIM!';say(msg);P.cool=0;P.meter=Math.min(P.meter,99);projs=[];SFX.fight()}
     else ko(o,dir,false);
-  }else{o.st='hit';o.t=a.stun;o.vx=dir*a.kb;o.airAtk=false;o.kd=false;o.kt=0;if(a.down||a.launch||o.y<GY){o.vy=a.launch?-6.6:-3.2;o.y-=1;o.kd=true}}
+  }else{o.st='hit';o.t=a.stun;o.vx=dir*a.kb;o.airAtk=false;o.kd=false;o.kt=0;if(a.down||a.launch||o.y<GY){o.vy=a.launch?-(a.lv||9.35):-3.2;o.y-=1;o.kd=true}}
   if(o.hp>0&&o.stun>=40&&o.st==='hit'&&kind!=='toss'){o.stun=0;o.st='dizzy';o.fin=false;o.t=80;o.vx=0;o.vy=0;o.y=GY;floats.push({s:'DIZZY!',x:o.x,y:o.y-108,life:50,col:'#ffe14d'})}
 }
 function tryHit(f,o,a,kind){
@@ -533,7 +533,7 @@ const POSE={
   block:[-2,62,165,52,170,22,-4,-14,-32,-5],
   crouch:[22,40,135,25,120,82,-12,28,-78,5],
   punchW:[2,-15,105,30,120,24,-2,-12,-30,0],
-  punch:[12,86,90,-15,100,28,0,-18,-34,0],
+  punch:[17,88,90,-15,100,34,2,-24,-38,0],
   kickW:[-8,32,122,16,126,100,8,-12,-26,0],
   kick:[-30,-12,58,30,126,104,102,-7,-14,-6],
   spinK:[-34,-20,50,34,120,112,110,-6,-12,-8],
@@ -744,7 +744,7 @@ function draw(){
   if(mode==='title'){
     ctx.drawImage(bgs[0],0,0);drawF(titleA);drawF(titleB);logo(14);
     heart(118+Math.sin(frame*.05)*3,92,2,'#ff4d8d');heart(204-Math.sin(frame*.05)*3,92,2,'#ff4d8d');
-    T('MADE BY MARK',6,169,6,'#fff','left');T('V12',314,4,5,'#fff','right');heart(86,172,1,'#ff4d8d');
+    T('MADE BY MARK',6,169,6,'#fff','left');T('V13',314,4,5,'#fff','right');heart(86,172,1,'#ff4d8d');
   }else if(mode==='vs'){
     R(0,0,W,H,'#12041f');for(let y=0;y<H;y+=6)R(0,y+((frame>>1)%6),W,1,'#1f0a33');
     if(pt<90){
