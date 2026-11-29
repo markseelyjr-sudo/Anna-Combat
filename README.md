@@ -22,6 +22,9 @@ Disco Dan, Grumpy Gus, Ninja Ned, a crate-smashing bonus stage, Robo-9, Shadow A
 | Uppercut | Down + PUNCH | Down + J |
 | Sweep | Down + KICK | Down + K |
 | Dash kick | Forward + KICK | Forward + K |
+| Roundhouse | Back + KICK | Back + K |
+| Flip jump | Up + left or right | Up + left or right |
+| Jump attack | PUNCH or KICK in the air | J or K in the air |
 | Throw | Up close, forward + PUNCH | Up close, forward + J |
 | Orchid Storm | ♥ when the SUPER bar is full | Space when the SUPER bar is full |
 
